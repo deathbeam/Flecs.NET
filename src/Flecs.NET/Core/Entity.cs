@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Flecs.NET.Core.BindingContext;
@@ -3504,26 +3504,7 @@ public unsafe partial struct Entity : IEquatable<Entity>, IEntity<Entity>
         desc.callback_ctx = iteratorContext;
         desc.callback_ctx_free = &Functions.IteratorContextFree;
 
-        ulong observer = ecs_observer_init(WorldPtr, &desc);
-        ecs_add_id(WorldPtr, observer, Ecs.Pair(EcsChildOf, Id));
-
-        return ref this;
-    }
-
-    private ref Entity ObserveInternal<T>(ulong eventId, void* callback, void* invoker) where T : Delegate
-    {
-        IteratorContext* iteratorContext = Memory.AllocZeroed<IteratorContext>(1);
-        iteratorContext->Callback.Set(callback, invoker);
-
-        ecs_observer_desc_t desc = default;
-        desc.events[0] = eventId;
-        desc.query.terms[0].id = EcsAny;
-        desc.query.terms[0].src.id = Id;
-        desc.callback = &Functions.IteratorCallback;
-        desc.callback_ctx = iteratorContext;
-        desc.callback_ctx_free = &Functions.IteratorContextFree;
-
-        ulong observer = ecs_observer_init(WorldPtr, &desc);
+        ulong observer = ecs_observer_init(ecs_get_world(WorldPtr), &desc);
         ecs_add_id(WorldPtr, observer, Ecs.Pair(EcsChildOf, Id));
 
         return ref this;

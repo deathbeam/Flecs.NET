@@ -846,4 +846,47 @@ public unsafe class EventTests
 
         Assert.Equal(1, count);
     }
+
+    [Fact]
+    public void EntityObserveFromObserver()
+    {
+        using World world = World.Create();
+
+        Entity evt = world.Entity();
+        int count = 0;
+
+        world.Observer<Position>()
+            .Event(Ecs.OnAdd)
+            .Each((Entity e, ref Position _) => e.Observe(evt, () => count++));
+
+        Entity entity = world.Entity().Add<Position>();
+
+        Assert.Equal(0, count);
+
+        entity.Emit(evt);
+
+        Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public void EntityObserveFromImmediateSystem()
+    {
+        using World world = World.Create();
+
+        Entity evt = world.Entity();
+        Entity entity = world.Entity().Add<Position>();
+        int count = 0;
+
+        world.System<Position>()
+            .Immediate()
+            .Each((Entity e, ref Position _) => e.Observe(evt, () => count++));
+
+        world.Progress();
+
+        Assert.Equal(0, count);
+
+        entity.Emit(evt);
+
+        Assert.Equal(1, count);
+    }
 }
